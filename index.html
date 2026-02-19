@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGestão</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0d0d;--paper:#f5f2ed;--cream:#ece8e0;
+  --indigo:#3730a3;--indigo-light:#e0e0ff;
+  --emerald:#065f46;--emerald-light:#d1fae5;
+  --rose:#9f1239;--rose-light:#ffe4e6;
+  --amber:#92400e;--amber-light:#fef3c7;
+  --muted:#6b6860;--border:#d9d5cd;--white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+h1,h2,h3{font-family:'DM Serif Display',serif;}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;display:flex;background:var(--ink);z-index:50;}
+.login-left{width:55%;display:flex;flex-direction:column;justify-content:center;padding:80px;position:relative;overflow:hidden;}
+.login-left::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,#3730a3 0%,transparent 70%);top:-200px;left:-100px;opacity:.4;animation:pulseBg 6s ease-in-out infinite alternate;}
+@keyframes pulseBg{from{transform:scale(1);opacity:.3;}to{transform:scale(1.15);opacity:.5;}}
+.login-logo{font-family:'DM Serif Display',serif;font-size:72px;color:#fff;line-height:1;position:relative;z-index:1;}
+.login-logo span{color:#818cf8;}
+.login-tagline{color:#6b7280;font-size:15px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;margin-top:16px;position:relative;z-index:1;}
+.login-desc{color:#9ca3af;font-size:15px;line-height:1.8;margin-top:40px;max-width:360px;position:relative;z-index:1;}
+.login-right{width:45%;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:60px;}
+.login-form-wrap{width:100%;max-width:360px;}
+.form-title{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:8px;}
+.form-sub{color:var(--muted);font-size:13px;margin-bottom:36px;}
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.field input,.field select{width:100%;padding:14px 18px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--white);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus,.field select:focus{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(55,48,163,.08);}
+.btn-primary{width:100%;padding:16px;background:var(--ink);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,transform .15s;margin-top:8px;}
+.btn-primary:hover{background:#1f2937;transform:translateY(-1px);}
+.error-msg{background:var(--rose-light);color:var(--rose);border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;margin-bottom:16px;display:none;}
+.hint-box{margin-top:28px;padding:16px;background:var(--cream);border-radius:10px;border:1px solid var(--border);}
+.hint-box p{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.hint-box code{font-size:12px;color:var(--ink);background:var(--white);padding:2px 8px;border-radius:4px;}
+
+/* ── APP ── */
+#app{display:none;height:100vh;flex-direction:row;}
+.sidebar{width:260px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid #1f2937;}
+.sidebar-logo .brand{font-family:'DM Serif Display',serif;font-size:28px;color:white;line-height:1;}
+.sidebar-logo .brand span{color:#818cf8;}
+.sidebar-logo .sub{font-size:10px;color:#4b5563;letter-spacing:.15em;text-transform:uppercase;margin-top:4px;font-weight:700;}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563;padding:12px 12px 6px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:13px;font-weight:500;color:#9ca3af;cursor:pointer;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:#1f2937;color:#e5e7eb;}
+.nav-item.active{background:#1e1b4b;color:#a5b4fc;font-weight:700;}
+.nav-item .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-user{padding:16px;border-top:1px solid #1f2937;}
+.user-card{display:flex;align-items:center;gap:12px;padding:12px;background:#111827;border-radius:12px;}
+.user-av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3730a3,#6366f1);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:15px;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-nm{font-size:13px;font-weight:700;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-rl{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;}
+.logout-btn{background:none;border:none;color:#4b5563;cursor:pointer;font-size:16px;padding:4px;transition:color .15s;}
+.logout-btn:hover{color:#ef4444;}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;background:var(--paper);padding:40px 48px;}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.page-header{margin-bottom:36px;}
+.page-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.page-title{font-family:'DM Serif Display',serif;font-size:44px;line-height:1.1;}
+.page-title em{color:#6366f1;font-style:italic;}
+
+/* STATS */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;transition:transform .2s,box-shadow .2s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.08);}
+.stat-card.c-indigo{background:var(--indigo);border-color:var(--indigo);}
+.stat-card.c-indigo .sv,.stat-card.c-indigo .sl{color:white;}
+.stat-card.c-indigo .sl{opacity:.7;}
+.stat-card.c-dark{background:var(--ink);border-color:var(--ink);}
+.stat-card.c-dark .sv,.stat-card.c-dark .sl{color:white;}
+.stat-card.c-dark .sl{opacity:.6;}
+.sv{font-family:'DM Serif Display',serif;font-size:52px;line-height:1;color:var(--ink);margin-bottom:8px;}
+.sl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+
+/* SECTION CARD */
+.sc{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px;}
+.sc-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--cream);}
+.sc-title{font-family:'DM Serif Display',serif;font-size:20px;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;background:var(--ink);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{background:#1f2937;transform:translateY(-1px);}
+.btn.out{background:transparent;color:var(--ink);border:1.5px solid var(--border);}
+.btn.out:hover{border-color:var(--ink);background:var(--cream);transform:translateY(-1px);}
+.btn.danger{background:transparent;color:var(--rose);border:1.5px solid var(--rose-light);}
+.btn.danger:hover{background:var(--rose-light);border-color:var(--rose);transform:none;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 20px;text-align:left;background:var(--cream);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--cream);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#faf9f7;}
+tbody td{padding:14px 20px;font-size:13px;vertical-align:middle;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.b-indigo{background:var(--indigo-light);color:var(--indigo);}
+.b-emerald{background:var(--emerald-light);color:var(--emerald);}
+.b-rose{background:var(--rose-light);color:var(--rose);}
+.b-amber{background:var(--amber-light);color:var(--amber);}
+.b-gray{background:var(--cream);color:var(--muted);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,13,13,.75);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--white);border-radius:20px;width:100%;max-width:500px;box-shadow:0 32px 80px rgba(0,0,0,.25);animation:fadeUp .25s ease both;}
+.modal-head{padding:28px 32px 20px;border-bottom:1px solid var(--cream);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h2{font-family:'DM Serif Display',serif;font-size:26px;}
+.modal-close-btn{background:var(--cream);border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.modal-close-btn:hover{background:var(--border);}
+.modal-body{padding:28px 32px;}
+.modal-foot{padding:16px 32px 28px;display:flex;gap:10px;}
+
+/* TOGGLE GROUP */
+.tg{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.tb{flex:1;padding:12px;border:2px solid var(--border);background:var(--cream);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:all .15s;color:var(--muted);}
+.tb.active{border-color:var(--indigo);background:var(--indigo-light);color:var(--indigo);}
+
+/* ACTIVITY CARD */
+.act-item{display:flex;gap:16px;padding:20px;border:1px solid var(--border);border-radius:14px;margin-bottom:12px;background:var(--white);transition:all .15s;cursor:pointer;}
+.act-item:hover{border-color:#6366f1;box-shadow:0 4px 16px rgba(99,102,241,.1);}
+.act-bar{width:4px;border-radius:4px;flex-shrink:0;}
+.act-body{flex:1;}
+.act-title{font-weight:700;font-size:14px;margin-bottom:4px;}
+.act-meta{font-size:12px;color:var(--muted);display:flex;gap:16px;}
+
+/* SECTIONS GRID */
+.sec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:20px;}
+.sec-card{border-radius:14px;padding:20px;border:1.5px solid var(--border);background:var(--white);transition:all .15s;position:relative;overflow:hidden;}
+.sec-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--c,#6366f1);}
+.sec-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px);}
+.sec-dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:8px;}
+.sec-name{font-weight:700;font-size:15px;margin-bottom:6px;display:flex;align-items:center;}
+.sec-count{font-size:12px;color:var(--muted);}
+.sec-actions{margin-top:14px;display:flex;gap:8px;}
+
+/* COLOR PICKER */
+.color-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.co{width:28px;height:28px;border-radius:8px;cursor:pointer;border:3px solid transparent;transition:all .15s;}
+.co.sel{border-color:var(--ink);transform:scale(1.15);}
+
+/* REPORT */
+.rpt-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 24px;background:var(--cream);border-bottom:1px solid var(--border);}
+.rpt-filters label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.rpt-filters select{padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--white);color:var(--ink);outline:none;cursor:pointer;}
+.coord-head{display:flex;align-items:center;gap:12px;padding:16px 24px;background:var(--paper);border-bottom:2px solid var(--border);}
+.coord-av{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#3730a3,#6366f1);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;flex-shrink:0;}
+.coord-nm{font-weight:700;font-size:14px;}
+.coord-sc{font-size:11px;color:var(--muted);}
+.coord-prog{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.pb-wrap{width:100px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pb-fill{height:100%;background:linear-gradient(90deg,#6366f1,#818cf8);border-radius:3px;transition:width .4s ease;}
+.pb-pct{font-size:12px;font-weight:700;color:var(--indigo);min-width:34px;text-align:right;}
+.just-note{font-size:11px;color:var(--amber);font-style:italic;margin-top:3px;}
+.rpt-summary{display:flex;gap:20px;padding:12px 24px;background:var(--white);border-top:1px solid var(--cream);}
+.sum-pill{font-size:12px;color:var(--muted);}
+.sum-pill b{color:var(--ink);}
+.fbtn{padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s;}
+.fbtn.active{background:var(--indigo);color:white;border-color:var(--indigo);}
+.fbtn:hover:not(.active){border-color:var(--ink);color:var(--ink);}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 24px;color:var(--muted);}
+.empty .em{font-size:40px;margin-bottom:12px;}
+.empty h4{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:8px;}
+.empty p{font-size:13px;}
+
+/* MISC */
+.dot{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:dotPulse 2s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4);}50%{box-shadow:0 0 0 6px rgba(34,197,94,0);}}
+.divider{border:none;border-top:1px solid var(--cream);margin:16px 0;}
+@media(max-width:900px){.login-left{display:none;}.login-right{width:100%;}.cards-grid{grid-template-columns:1fr;}.sidebar{width:220px;}.main{padding:28px 24px;}}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="load-overlay" style="position:fixed;inset:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:999;">
+  <div style="font-family:'DM Serif Display',serif;font-size:40px;">Edu<span style="color:#818cf8;">Gestão</span></div>
+  <div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--indigo);border-radius:50%;animation:spin .8s linear infinite;"></div>
+  <div id="load-text" style="font-size:13px;color:var(--muted);font-weight:500;">Conectando ao Firebase...</div>
+  <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
+</div>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen" style="display:none;">
+  <div class="login-left">
+    <div class="login-logo">Edu<span>Gestão</span></div>
+    <div class="login-tagline">Gestão Pedagógica</div>
+    <div class="login-desc">Plataforma completa para coordenadoras e administradores acompanharem atividades escolares em tempo real.</div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div class="form-title">Bem-vinda</div>
+      <div class="form-sub">Acesse com suas credenciais</div>
+      <div class="error-msg" id="auth-error">E-mail ou senha incorretos.</div>
+      <div class="field"><label>E-mail</label><input type="email" id="login-email" placeholder="seu@email.com"></div>
+      <div class="field"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="doLogin()">Entrar no Sistema</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">Edu<span>Gestão</span></div>
+      <div class="sub">Management</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Geral</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Painel Principal</button>
+      <button class="nav-item" onclick="showPage('atividades',this)"><span class="icon">📋</span> Atividades</button>
+      <div class="nav-label admin-only" style="display:none;">Administração</div>
+      <button class="nav-item admin-only" style="display:none;" onclick="showPage('secoes',this)"><span class="icon">🗂️</span> Seções</button>
+      <button class="nav-item admin-only" style="display:none;" onclick="showPage('usuarios',this)"><span class="icon">👥</span> Usuários</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-card">
+        <div class="user-av" id="sb-av">A</div>
+        <div class="user-info">
+          <div class="user-nm" id="sb-name">Admin</div>
+          <div class="user-rl" id="sb-role">admin</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Sair">↩</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-eyebrow">Visão geral · <span class="dot"></span> Online</div>
+        <div class="page-title">Central <em>Pedagógica</em></div>
+      </div>
+      <!-- Cards para coordenadora -->
+      <div class="cards-grid" id="cards-coord" style="display:none;">
+        <div class="stat-card c-indigo"><div class="sv" id="cd-pct">0%</div><div class="sl">Atividades concluídas</div></div>
+        <div class="stat-card c-dark"><div class="sv" id="cd-pend">0</div><div class="sl">Pendentes</div></div>
+        <div class="stat-card"><div class="sv" id="cd-total">0</div><div class="sl">Total de atividades</div></div>
+      </div>
+      <!-- Cards para admin -->
+      <div class="cards-grid" id="cards-admin" style="display:none;">
+        <div class="stat-card c-indigo"><div class="sv" id="st-users">0</div><div class="sl">Coordenadoras</div></div>
+        <div class="stat-card c-dark"><div class="sv" id="st-acts">0</div><div class="sl">Atividades ativas</div></div>
+        <div class="stat-card"><div class="sv" id="st-secs">0</div><div class="sl">Seções</div></div>
+      </div>
+      <div class="sc" id="dash-list-card">
+        <div class="sc-head">
+          <div class="sc-title">Minhas Atividades</div>
+          <button class="btn out" onclick="showPage('atividades',document.querySelector('[onclick*=atividades]'))">Ver todas →</button>
+        </div>
+        <div id="dash-list" style="padding:16px;"></div>
+      </div>
+      <div class="sc admin-only" id="report-card" style="display:none;">
+        <div class="sc-head">
+          <div class="sc-title">Relatório de Coordenadoras</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="fbtn active" onclick="setRptFilter('all',this)">Todas</button>
+            <button class="fbtn" onclick="setRptFilter('done',this)">✅ Realizadas</button>
+            <button class="fbtn" onclick="setRptFilter('pend',this)">⏳ Pendentes</button>
+            <button class="fbtn" onclick="setRptFilter('just',this)">📝 Justificadas</button>
+            <div style="width:1px;height:20px;background:var(--border);margin:0 4px;"></div>
+            <button class="btn" style="background:#1d6f42;font-size:11px;padding:7px 14px;" onclick="exportarExcel()">⬇ Excel</button>
+            <button class="btn" style="background:#c0392b;font-size:11px;padding:7px 14px;" onclick="exportarPDF()">⬇ PDF</button>
+          </div>
+        </div>
+        <div class="rpt-filters">
+          <label>Coordenadora:</label>
+          <select id="rpt-coord" onchange="renderReport()"><option value="all">Todas</option></select>
+          <label style="margin-left:8px;">Atividade:</label>
+          <select id="rpt-act" onchange="renderReport()"><option value="all">Todas</option></select>
+        </div>
+        <div id="rpt-body"></div>
+      </div>
+    </div>
+
+    <!-- ATIVIDADES -->
+    <div class="page" id="page-atividades">
+      <div class="page-header"><div class="page-eyebrow">Gestão</div><div class="page-title">Atividades</div></div>
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-title">Todas as Atividades</div>
+          <button class="btn admin-only" id="btn-nova-ativ" style="display:none;" onclick="abrirNovaAtiv()">+ Nova Atividade</button>
+        </div>
+        <div id="act-list" style="padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- SEÇÕES -->
+    <div class="page" id="page-secoes">
+      <div class="page-header"><div class="page-eyebrow">Administração</div><div class="page-title">Seções</div></div>
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-title">Gerenciar Seções</div>
+          <button class="btn" onclick="abrirNovaSecao()">+ Nova Seção</button>
+        </div>
+        <div class="sec-grid" id="sec-grid"></div>
+      </div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div class="page" id="page-usuarios">
+      <div class="page-header"><div class="page-eyebrow">Administração</div><div class="page-title">Usuários</div></div>
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-title">Equipe EduGestão</div>
+          <button class="btn" onclick="abrirNovoUser()">+ Novo Usuário</button>
+        </div>
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th></th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ MODAL PRIMEIRO ACESSO ═══ -->
+<div class="modal-overlay" id="m-firstlogin">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Criar Nova Senha</h2></div>
+    <div class="modal-body">
+      <div style="background:var(--indigo-light);border-radius:12px;padding:16px;margin-bottom:24px;display:flex;gap:12px;">
+        <span style="font-size:22px;">🔐</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;color:var(--indigo);margin-bottom:4px;">Bem-vinda ao EduGestão!</div>
+          <div style="font-size:12px;color:var(--indigo);opacity:.85;line-height:1.6;">Este é seu primeiro acesso. Por segurança, crie uma senha pessoal antes de continuar.</div>
+        </div>
+      </div>
+      <div class="field"><label>Nova Senha</label><input type="password" id="fp-pwd" placeholder="Mínimo 6 caracteres"></div>
+      <div class="field"><label>Confirmar Nova Senha</label><input type="password" id="fp-pwd2" placeholder="Repita a senha"></div>
+      <div id="fp-error" style="display:none;background:var(--rose-light);color:var(--rose);border-radius:8px;padding:10px 14px;font-size:12px;font-weight:600;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" style="flex:1;" onclick="salvarPrimeiraSenha()">Confirmar e Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ATIVIDADE ═══ -->
+<div class="modal-overlay" id="m-ativ">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="m-ativ-title">Nova Atividade</h2>
+      <button class="modal-close-btn" onclick="fecharModal('m-ativ')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ativ-id">
+      <div class="field"><label>Título *</label><input type="text" id="ativ-titulo" placeholder="Nome da atividade"></div>
+      <div class="field"><label>Descrição</label><input type="text" id="ativ-desc" placeholder="Descrição breve"></div>
+      <div style="display:flex;gap:12px;">
+        <div class="field" style="flex:1;"><label>Data de Início</label><input type="date" id="ativ-inicio"></div>
+        <div class="field" style="flex:1;"><label>Prazo</label><input type="date" id="ativ-prazo"></div>
+      </div>
+      <div class="field"><label>Seção</label><select id="ativ-sec"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn out" style="flex:1;" onclick="fecharModal('m-ativ')">Cancelar</button>
+      <button class="btn" style="flex:2;" onclick="salvarAtiv()">Salvar Atividade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL SEÇÃO ═══ -->
+<div class="modal-overlay" id="m-sec">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="m-sec-title">Nova Seção</h2>
+      <button class="modal-close-btn" onclick="fecharModal('m-sec')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sec-id">
+      <div class="field"><label>Nome da Seção *</label><input type="text" id="sec-nome" placeholder="Ex: Reuniões, Avaliações, BNCC..."></div>
+      <div class="field"><label>Cor de identificação</label><div class="color-opts" id="color-opts"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn out" style="flex:1;" onclick="fecharModal('m-sec')">Cancelar</button>
+      <button class="btn" style="flex:2;" onclick="salvarSecao()">Salvar Seção</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL USUÁRIO ═══ -->
+<div class="modal-overlay" id="m-user">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="m-user-title">Novo Usuário</h2>
+      <button class="modal-close-btn" onclick="fecharModal('m-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="u-id">
+      <div class="tg">
+        <button class="tb active" id="tb-coord" onclick="setRole('coord')">Coordenadora</button>
+        <button class="tb" id="tb-admin" onclick="setRole('admin')">Administrador</button>
+      </div>
+      <div class="field"><label>Nome Completo *</label><input type="text" id="u-nome" placeholder="Ex: Maria Oliveira"></div>
+      <div class="field"><label>Escola</label><input type="text" id="u-escola" placeholder="Nome da escola"></div>
+      <hr class="divider">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Acesso ao sistema</div>
+      <div class="field"><label>E-mail (login) *</label><input type="email" id="u-email" placeholder="maria@edugestao.com"></div>
+      <div style="display:flex;gap:12px;">
+        <div class="field" id="u-pwd-field" style="flex:1;"><label>Senha <span id="u-pwd-label">*</span></label><input type="password" id="u-pwd" placeholder="Mínimo 6 caracteres"></div>
+        <div class="field" id="u-pwd2-field" style="flex:1;"><label>Confirmar Senha</label><input type="password" id="u-pwd2" placeholder="Repita a senha"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:-8px;">Deixe em branco para manter a senha atual ao editar.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn out" style="flex:1;" onclick="fecharModal('m-user')">Cancelar</button>
+      <button class="btn" style="flex:2;" onclick="salvarUser()">Salvar Usuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL STATUS ═══ -->
+<div class="modal-overlay" id="m-status">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="m-status-title">Atualizar Status</h2>
+      <button class="modal-close-btn" onclick="fecharModal('m-status')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="st-act-id">
+
+      <!-- Aviso de prazo vencido -->
+      <div id="st-vencido-aviso" style="display:none;background:var(--rose-light);border:1.5px solid var(--rose);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:none;">
+        <div style="font-weight:700;font-size:13px;color:var(--rose);margin-bottom:4px;">⚠️ Atividade fora do prazo</div>
+        <div style="font-size:12px;color:var(--rose);opacity:.85;">Esta atividade ultrapassou a data limite. É necessário justificar o não cumprimento no prazo.</div>
+      </div>
+
+      <!-- Botões de status (ocultos quando vencido) -->
+      <div id="st-botoes">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Selecione seu status nesta atividade:</p>
+        <div class="tg">
+          <button class="tb" id="st-pend" onclick="setStatus('pend')">⏳ Pendente</button>
+          <button class="tb" id="st-done" onclick="setStatus('done')">✅ Concluída</button>
+          <button class="tb" id="st-just" onclick="setStatus('just')">📝 Justificada</button>
+          <button class="tb" id="st-await" onclick="setStatus('await')">👀 Em análise</button>
+        </div>
+      </div>
+
+      <!-- Campo evidência (só aparece ao marcar Concluída) -->
+      <div id="ev-field" style="display:none;">
+        <div style="border-top:1px solid var(--cream);padding-top:18px;margin-top:4px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Evidência / Documento</div>
+          <label id="ev-upload-label" style="display:flex;align-items:center;gap:10px;padding:14px 16px;border:2px dashed var(--border);border-radius:12px;cursor:pointer;transition:border-color .2s;background:var(--cream);">
+            <span style="font-size:22px;">📎</span>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--ink);">Anexar evidência</div>
+              <div style="font-size:11px;color:var(--muted);">PDF, imagem ou documento (máx. 5MB)</div>
+            </div>
+            <input type="file" id="ev-file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="display:none;" onchange="onEvidenciaChange(this)">
+          </label>
+          <div id="ev-preview" style="display:none;margin-top:10px;padding:10px 14px;background:var(--emerald-light);border-radius:10px;display:none;align-items:center;gap:10px;">
+            <span style="font-size:18px;">✅</span>
+            <div style="flex:1;min-width:0;">
+              <div id="ev-filename" style="font-size:13px;font-weight:600;color:var(--emerald);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+              <div id="ev-filesize" style="font-size:11px;color:var(--emerald);opacity:.8;"></div>
+            </div>
+            <button onclick="removerEvidencia()" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--emerald);">✕</button>
+          </div>
+          <div id="ev-saved" style="display:none;margin-top:10px;padding:10px 14px;background:var(--emerald-light);border-radius:10px;display:none;align-items:center;gap:10px;">
+            <span style="font-size:18px;">📄</span>
+            <div style="flex:1;">
+              <div id="ev-saved-name" style="font-size:13px;font-weight:600;color:var(--emerald);"></div>
+              <div style="font-size:11px;color:var(--emerald);opacity:.8;">Evidência já anexada</div>
+            </div>
+            <button onclick="removerEvidenciaSalva()" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--emerald);">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campo justificativa -->
+      <div id="just-field" style="display:none;" class="field">
+        <label id="just-label">Justificativa</label>
+        <textarea id="st-just-text" placeholder="Descreva o motivo..." rows="3" style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--white);color:var(--ink);outline:none;resize:vertical;transition:border-color .2s;"></textarea>
+      </div>
+
+      <!-- Resposta do admin (visível para coordenadora) -->
+      <div id="st-admin-reply" style="display:none;margin-top:16px;">
+        <div style="background:var(--indigo-light);border-left:3px solid var(--indigo);border-radius:0 12px 12px 0;padding:14px 16px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo);margin-bottom:6px;">💬 Resposta do Administrador · <span id="st-admin-reply-data" style="font-weight:400;text-transform:none;letter-spacing:0;"></span></div>
+          <div id="st-admin-reply-texto" style="font-size:13px;color:var(--indigo);line-height:1.6;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn out" style="flex:1;" onclick="fecharModal('m-status')">Cancelar</button>
+      <button class="btn" style="flex:2;" onclick="salvarStatus()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+<!-- ═══════════════════════════════════════════════════════
+     FIREBASE SDK
+═══════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }                                         from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, query, where }
+                                                                 from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject }
+                                                                 from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         signOut, updatePassword, onAuthStateChanged, deleteUser, fetchSignInMethodsForEmail }
+                                                                 from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+// ═══════════════════════════════════════════════════════════════
+// ▼▼▼  COLE SUAS CREDENCIAIS FIREBASE AQUI  ▼▼▼
+// ═══════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyDHYfhZugh57kzd7_YOuoPGHleLd89-J0o",
+  authDomain:        "edugestao-589da.firebaseapp.com",
+  projectId:         "edugestao-589da",
+  storageBucket:     "edugestao-589da.firebasestorage.app",
+  messagingSenderId: "268816310539",
+  appId:             "1:268816310539:web:1a9d46be0e22c5f750c20e"
+};
+
+// ▼▼▼  DOMÍNIO PERMITIDO — deixe "" para aceitar qualquer e-mail  ▼▼▼
+// Exemplo: "@suaescola.edu.br"  ou  "@senairs.org.br"
+const DOMINIO_PERMITIDO = "";
+// ═══════════════════════════════════════════════════════════════
+
+const fbApp  = initializeApp(firebaseConfig);
+const db     = getFirestore(fbApp);
+const auth   = getAuth(fbApp);
+const storage= getStorage(fbApp);
+
+const CORES  = ['#6366f1','#f59e0b','#10b981','#ef4444','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#84cc16'];
+let cache    = { users:[], sections:[], activities:[], statuses:[] };
+let me       = null;
+let selRole  = 'coord', selCor = CORES[0], selStatus = 'pend', rptFilter = 'all';
+let evidenciaFile = null, evidenciaRemover = false;
+
+// ── Loading ──────────────────────────────────────────────────
+function showLoad(txt='Carregando...') {
+  document.getElementById('load-overlay').style.display='flex';
+  document.getElementById('load-text').textContent=txt;
+}
+function hideLoad() { document.getElementById('load-overlay').style.display='none'; }
+
+// ── Modal utils ──────────────────────────────────────────────
+function abrirModal(id){ const el=document.getElementById(id); el.style.display='flex'; el.classList.add('open'); }
+function fecharModal(id){ const el=document.getElementById(id); el.style.display=''; el.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) fecharModal(o.id); });
+});
+window.abrirModal=abrirModal; window.fecharModal=fecharModal;
+
+// ── Helpers ──────────────────────────────────────────────────
+function getSec(id){ return cache.sections.find(s=>s.id===id)||{name:'Geral',color:'#6b7280'}; }
+function getMeuStatus(actId){ const s=cache.statuses.find(s=>s.userId===me?.id&&s.actId===actId); return s?s.st:'pend'; }
+function fmtDate(d){ if(!d) return '—'; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; }
+function emptyHtml(t,s){ return `<div class="empty"><div class="em">📭</div><h4>${t}</h4><p>${s}</p></div>`; }
+function estaVencido(prazo){ if(!prazo) return false; const h=new Date(); h.setHours(0,0,0,0); return new Date(prazo+'T00:00:00')<h; }
+function erroAuth(msg){ const el=document.getElementById('auth-error'); el.textContent=msg; el.style.display='block'; setTimeout(()=>el.style.display='none',4000); }
+
+// ── Carregar dados ────────────────────────────────────────────
+async function loadAll(){
+  showLoad('Sincronizando dados...');
+  const [us,ss,as,sts] = await Promise.all([
+    getDocs(collection(db,'users')), getDocs(collection(db,'sections')),
+    getDocs(collection(db,'activities')), getDocs(collection(db,'statuses'))
+  ]);
+  cache.users      = us.docs.map(d=>({id:d.id,...d.data()}));
+  cache.sections   = ss.docs.map(d=>({id:d.id,...d.data()}));
+  cache.activities = as.docs.map(d=>({id:d.id,...d.data()}));
+  cache.statuses   = sts.docs.map(d=>({id:d.id,...d.data()}));
+  hideLoad();
+}
+
+// ── Bootstrap (dados iniciais) ────────────────────────────────
+async function bootstrap(){
+  const snap = await getDocs(collection(db,'users'));
+  if(!snap.empty) return;
+  showLoad('Configurando sistema pela primeira vez...');
+  const sections = [
+    {id:'s1',name:'Planejamento',color:'#6366f1'},
+    {id:'s2',name:'Formação Continuada',color:'#f59e0b'},
+    {id:'s3',name:'Acompanhamento',color:'#10b981'},
+  ];
+  const activities = [
+    {id:'a1',titulo:'Planejamento Anual',desc:'Elaboração do planejamento pedagógico anual',secId:'s1',inicio:'2025-02-01',prazo:'2025-02-28'},
+    {id:'a2',titulo:'Formação: Avaliação Formativa',desc:'Oficina sobre avaliação formativa',secId:'s2',inicio:'2025-03-01',prazo:'2025-03-15'},
+  ];
+  for(const s of sections)    await setDoc(doc(db,'sections',s.id),s);
+  for(const a of activities)  await setDoc(doc(db,'activities',a.id),a);
+  hideLoad();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUTH — Firebase Authentication
+// ═══════════════════════════════════════════════════════════════
+async function doLogin(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-pass').value;
+  if(!email||!pass){ erroAuth('Preencha e-mail e senha.'); return; }
+
+  // Verificar domínio permitido
+  if(DOMINIO_PERMITIDO && !email.endsWith(DOMINIO_PERMITIDO)){
+    erroAuth(`Acesso permitido apenas para e-mails ${DOMINIO_PERMITIDO}`); return;
+  }
+
+  showLoad('Entrando...');
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    // Busca perfil no Firestore
+    const snap = await getDocs(query(collection(db,'users'), where('login','==',email)));
+    if(snap.empty){ await signOut(auth); hideLoad(); erroAuth('Usuário não encontrado no sistema.'); return; }
+    const userData = {id:snap.docs[0].id, ...snap.docs[0].data()};
+    if(!userData.active){ await signOut(auth); hideLoad(); erroAuth('Conta desativada. Contate o administrador.'); return; }
+    me = userData;
+    await loadAll();
+    entrarApp(me);
+  } catch(e){
+    hideLoad();
+    const msgs = {
+      'auth/invalid-credential':    'E-mail ou senha incorretos.',
+      'auth/user-not-found':        'E-mail não cadastrado.',
+      'auth/wrong-password':        'Senha incorreta.',
+      'auth/too-many-requests':     'Muitas tentativas. Aguarde alguns minutos.',
+      'auth/network-request-failed':'Sem conexão. Verifique a internet.',
+    };
+    erroAuth(msgs[e.code] || 'Erro ao entrar. Tente novamente.');
+  }
+}
+
+async function doLogout(){
+  await signOut(auth);
+  me=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-pass').value='';
+  document.querySelectorAll('.admin-only').forEach(el=>el.style.display='none');
+  document.querySelector('.nav-item.active')?.classList.remove('active');
+  document.querySelector('[onclick*=dashboard]')?.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-dashboard').classList.add('active');
+}
+
+// Troca de senha (modal de primeiro acesso removido — Firebase Auth já exige senha forte)
+async function salvarNovaSenha(){
+  const pwd  = document.getElementById('fp-pwd').value;
+  const pwd2 = document.getElementById('fp-pwd2').value;
+  const err  = document.getElementById('fp-error');
+  if(pwd.length<6){ err.textContent='Mínimo 6 caracteres.'; err.style.display='block'; return; }
+  if(pwd!==pwd2){ err.textContent='Senhas não coincidem.'; err.style.display='block'; return; }
+  showLoad('Atualizando senha...');
+  try {
+    await updatePassword(auth.currentUser, pwd);
+    await updateDoc(doc(db,'users',me.id),{mustChange:false});
+    me.mustChange=false;
+    hideLoad(); fecharModal('m-firstlogin'); entrarApp(me);
+  } catch(e){
+    hideLoad();
+    if(e.code==='auth/requires-recent-login'){
+      err.textContent='Sessão expirada. Saia e entre novamente para trocar a senha.';
+    } else { err.textContent='Erro ao atualizar senha.'; }
+    err.style.display='block';
+  }
+}
+
+function entrarApp(user){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('sb-av').textContent=user.name.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent=user.name.split(' ')[0];
+  document.getElementById('sb-role').textContent=user.role==='admin'?'Administrador':'Coordenadora';
+  const isAdmin=user.role==='admin';
+  document.querySelectorAll('.admin-only').forEach(el=>{
+    el.style.display=isAdmin?(el.tagName==='BUTTON'?'flex':'block'):'none';
+  });
+  if(isAdmin) document.getElementById('btn-nova-ativ').style.display='inline-flex';
+  // Solicitar troca de senha no primeiro acesso
+  if(user.mustChange){
+    ['fp-pwd','fp-pwd2'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('fp-error').style.display='none';
+    abrirModal('m-firstlogin');
+  }
+  renderDashboard();
+}
+
+document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('fp-pwd2').addEventListener('keydown',e=>{ if(e.key==='Enter') salvarNovaSenha(); });
+window.doLogin=doLogin; window.doLogout=doLogout; window.salvarPrimeiraSenha=salvarNovaSenha;
+
+// ── Nav ──────────────────────────────────────────────────────
+function showPage(page,btn){
+  if((page==='secoes'||page==='usuarios')&&me?.role!=='admin') return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(btn) btn.classList.add('active');
+  ({dashboard:renderDashboard,atividades:renderAtividades,secoes:renderSecoes,usuarios:renderUsers})[page]?.();
+}
+window.showPage=showPage;
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const total=cache.activities.length;
+  const done=cache.statuses.filter(s=>s.userId===me.id&&s.st==='done').length;
+  const semSt=cache.activities.filter(a=>!cache.statuses.find(s=>s.userId===me.id&&s.actId===a.id)).length;
+  const pend=cache.statuses.filter(s=>s.userId===me.id&&s.st==='pend').length+semSt;
+  const pct=total>0?Math.round(done/total*100):0;
+  if(me.role==='coord'){
+    document.getElementById('cards-coord').style.display='grid';
+    document.getElementById('cards-admin').style.display='none';
+    document.getElementById('cd-pct').textContent=pct+'%';
+    document.getElementById('cd-pend').textContent=pend;
+    document.getElementById('cd-total').textContent=total;
+    document.getElementById('dash-list-card').style.display='block';
+    document.getElementById('dash-list').innerHTML=total?cache.activities.slice(0,4).map(cardAtiv).join(''):emptyHtml('Nenhuma atividade','Ainda não há atividades.');
+  } else {
+    document.getElementById('cards-admin').style.display='grid';
+    document.getElementById('cards-coord').style.display='none';
+    document.getElementById('st-users').textContent=cache.users.filter(u=>u.active&&u.role==='coord').length;
+    document.getElementById('st-acts').textContent=total;
+    document.getElementById('st-secs').textContent=cache.sections.length;
+    document.getElementById('dash-list-card').style.display='none';
+    populateRptFilters(); renderReport();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ATIVIDADES
+// ═══════════════════════════════════════════════════════════════
+function cardAtiv(a){
+  const sec=getSec(a.secId),st=getMeuStatus(a.id),vencido=estaVencido(a.prazo);
+  const bm={pend:'b-amber',done:'b-emerald',just:'b-indigo',await:'b-rose'};
+  const lm={pend:'⏳ Pendente',done:'✅ Concluída',just:'📝 Justificada',await:'👀 Em análise'};
+  const safe=(a.titulo||'').replace(/'/g,"\'").replace(/"/g,'&quot;');
+  const vencBadge=vencido&&st!=='done'?`<span class="badge b-rose" style="margin-left:6px;">🔒 Vencida</span>`:'';
+  const stObj=cache.statuses.find(s=>s.userId===me.id&&s.actId===a.id);
+  const evidIcon=stObj?.evidNome?`<span title="Evidência" style="font-size:14px;margin-left:4px;">📎</span>`:'';
+  const adminBtns=me.role==='admin'?`<div style="display:flex;gap:6px;margin-left:8px;" onclick="event.stopPropagation()">
+    <button class="btn out" style="font-size:11px;padding:5px 11px;" onclick="editarAtiv('${a.id}')">✏️ Editar</button>
+    <button class="btn danger" style="font-size:11px;padding:5px 11px;" onclick="excluirAtiv('${a.id}')">🗑️</button></div>`:'';
+  return `<div class="act-item" onclick="abrirStatus('${a.id}','${safe}')">
+    <div class="act-bar" style="background:${vencido&&st!=='done'?'#ef4444':sec.color}"></div>
+    <div class="act-body">
+      <div class="act-title">${a.titulo}</div>
+      <div class="act-meta"><span>${sec.name}</span>
+        <span style="${vencido&&st!=='done'?'color:var(--rose);font-weight:600;':''}">Prazo: ${fmtDate(a.prazo)}</span>
+        ${a.desc?`<span>${a.desc}</span>`:''}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <span class="badge ${bm[st]}">${lm[st]}</span>${vencBadge}${evidIcon}${adminBtns}
+    </div></div>`;
+}
+function renderAtividades(){
+  const el=document.getElementById('act-list');
+  el.innerHTML=cache.activities.length?cache.activities.map(cardAtiv).join(''):emptyHtml('Nenhuma atividade','Clique em "+ Nova Atividade" para começar.');
+}
+function abrirNovaAtiv(){
+  if(me?.role!=='admin')return;
+  document.getElementById('m-ativ-title').textContent='Nova Atividade';
+  ['ativ-id','ativ-titulo','ativ-desc','ativ-inicio','ativ-prazo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ativ-sec').innerHTML=cache.sections.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  abrirModal('m-ativ');
+}
+function editarAtiv(id){
+  if(me?.role!=='admin')return;
+  const a=cache.activities.find(a=>a.id===id);if(!a)return;
+  document.getElementById('m-ativ-title').textContent='Editar Atividade';
+  document.getElementById('ativ-id').value=a.id;
+  document.getElementById('ativ-titulo').value=a.titulo;
+  document.getElementById('ativ-desc').value=a.desc||'';
+  document.getElementById('ativ-inicio').value=a.inicio||'';
+  document.getElementById('ativ-prazo').value=a.prazo||'';
+  document.getElementById('ativ-sec').innerHTML=cache.sections.map(s=>`<option value="${s.id}"${s.id===a.secId?' selected':''}>${s.name}</option>`).join('');
+  abrirModal('m-ativ');
+}
+async function salvarAtiv(){
+  if(me?.role!=='admin')return;
+  const titulo=document.getElementById('ativ-titulo').value.trim();
+  if(!titulo){alert('Título obrigatório.');return;}
+  const id=document.getElementById('ativ-id').value;
+  const dados={titulo,desc:document.getElementById('ativ-desc').value.trim(),inicio:document.getElementById('ativ-inicio').value,prazo:document.getElementById('ativ-prazo').value,secId:document.getElementById('ativ-sec').value};
+  showLoad('Salvando...');
+  const docId=id||'a_'+Date.now();
+  await setDoc(doc(db,'activities',docId),{id:docId,...dados},{merge:true});
+  if(id){const idx=cache.activities.findIndex(a=>a.id===id);if(idx>=0)cache.activities[idx]={...cache.activities[idx],...dados};}
+  else cache.activities.push({id:docId,...dados});
+  hideLoad();fecharModal('m-ativ');renderAtividades();renderDashboard();
+}
+async function excluirAtiv(id){
+  if(me?.role!=='admin')return;
+  if(!confirm('Excluir esta atividade? Os registros das coordenadoras também serão removidos.'))return;
+  showLoad('Excluindo...');
+  await deleteDoc(doc(db,'activities',id));
+  const stSnap=await getDocs(query(collection(db,'statuses'),where('actId','==',id)));
+  for(const d of stSnap.docs) await deleteDoc(d.ref);
+  cache.activities=cache.activities.filter(a=>a.id!==id);
+  cache.statuses=cache.statuses.filter(s=>s.actId!==id);
+  hideLoad();renderAtividades();renderDashboard();
+}
+window.renderAtividades=renderAtividades;window.abrirNovaAtiv=abrirNovaAtiv;
+window.editarAtiv=editarAtiv;window.excluirAtiv=excluirAtiv;window.salvarAtiv=salvarAtiv;
+
+// ═══════════════════════════════════════════════════════════════
+// STATUS + EVIDÊNCIA
+// ═══════════════════════════════════════════════════════════════
+function abrirStatus(actId,titulo){
+  const act=cache.activities.find(a=>a.id===actId);
+  const vencido=estaVencido(act?.prazo);
+  const existing=cache.statuses.find(s=>s.userId===me.id&&s.actId===actId);
+  document.getElementById('st-act-id').value=actId;
+  document.getElementById('m-status-title').textContent=titulo;
+  document.getElementById('st-just-text').value=existing?.just||'';
+  evidenciaFile=null;evidenciaRemover=false;
+  document.getElementById('ev-file').value='';
+  document.getElementById('ev-preview').style.display='none';
+
+  if(vencido){
+    document.getElementById('st-vencido-aviso').style.display='block';
+    document.getElementById('st-botoes').style.display='none';
+    document.getElementById('ev-field').style.display='none';
+    document.getElementById('just-field').style.display='block';
+    document.getElementById('just-label').textContent='Justificativa obrigatória (prazo vencido)';
+    document.getElementById('st-just-text').placeholder='Explique o motivo do não cumprimento no prazo...';
+    selStatus='just';
+    const ar=document.getElementById('st-admin-reply');
+    if(existing?.adminReply){
+      document.getElementById('st-admin-reply-texto').textContent=existing.adminReply;
+      document.getElementById('st-admin-reply-data').textContent=existing.adminReplyDate?new Date(existing.adminReplyDate).toLocaleDateString('pt-BR'):'';
+      ar.style.display='block';
+    } else ar.style.display='none';
+    mostrarEvidenciaSalva(existing);
+  } else {
+    document.getElementById('st-vencido-aviso').style.display='none';
+    document.getElementById('st-botoes').style.display='block';
+    document.getElementById('just-label').textContent='Justificativa';
+    document.getElementById('st-just-text').placeholder='Descreva o motivo...';
+    document.getElementById('st-admin-reply').style.display='none';
+    setStatusUI(existing?existing.st:'pend');
+    mostrarEvidenciaSalva(existing);
+  }
+  abrirModal('m-status');
+}
+function mostrarEvidenciaSalva(existing){
+  const el=document.getElementById('ev-saved');
+  if(existing?.evidNome){document.getElementById('ev-saved-name').textContent=existing.evidNome;el.style.display='flex';}
+  else el.style.display='none';
+}
+function setStatusUI(st){
+  selStatus=st;
+  ['pend','done','just','await'].forEach(s=>document.getElementById('st-'+s)?.classList.toggle('active',s===st));
+  document.getElementById('just-field').style.display=st==='just'?'block':'none';
+  document.getElementById('ev-field').style.display=st==='done'?'block':'none';
+}
+function setStatus(st){ setStatusUI(st); }
+function onEvidenciaChange(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>5*1024*1024){alert('Arquivo muito grande. Máximo 5MB.');input.value='';return;}
+  evidenciaFile=file;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('ev-filename').textContent=file.name;
+    document.getElementById('ev-filesize').textContent=(file.size/1024).toFixed(1)+' KB';
+    document.getElementById('ev-preview').style.display='flex';
+    document.getElementById('ev-saved').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+function removerEvidencia(){
+  evidenciaFile=null;
+  document.getElementById('ev-file').value='';
+  document.getElementById('ev-preview').style.display='none';
+}
+function removerEvidenciaSalva(){
+  document.getElementById('ev-saved').style.display='none';
+  evidenciaRemover=true;
+}
+async function salvarStatus(){
+  const actId=document.getElementById('st-act-id').value;
+  const just=document.getElementById('st-just-text').value.trim();
+  const act=cache.activities.find(a=>a.id===actId);
+  if(estaVencido(act?.prazo)&&!just){alert('É obrigatório justificar a atividade fora do prazo.');return;}
+  if(selStatus==='just'&&!just){alert('Preencha a justificativa.');return;}
+  const existing=cache.statuses.find(s=>s.userId===me.id&&s.actId===actId);
+  let evidUrl=existing?.evidUrl||null,evidNome=existing?.evidNome||null,evidPath=existing?.evidPath||null;
+  showLoad('Salvando...');
+  try {
+    if(evidenciaFile){
+      const path=`evidencias/${me.id}_${actId}_${Date.now()}_${evidenciaFile.name}`;
+      const r=ref(storage,path);
+      await uploadBytes(r,evidenciaFile);
+      evidUrl=await getDownloadURL(r);
+      evidNome=evidenciaFile.name;
+      if(evidPath) try{await deleteObject(ref(storage,evidPath));}catch(e){}
+      evidPath=path;
+    } else if(evidenciaRemover){
+      if(evidPath) try{await deleteObject(ref(storage,evidPath));}catch(e){}
+      evidUrl=null;evidNome=null;evidPath=null;
+    }
+    const docId=`${me.id}_${actId}`;
+    const entry={userId:me.id,actId,st:selStatus,just,
+      date:selStatus==='done'?new Date().toISOString():(existing?.date||''),
+      evidUrl,evidNome,evidPath,
+      adminReply:existing?.adminReply||null,adminReplyDate:existing?.adminReplyDate||null};
+    await setDoc(doc(db,'statuses',docId),entry);
+    const idx=cache.statuses.findIndex(s=>s.userId===me.id&&s.actId===actId);
+    if(idx>=0)cache.statuses[idx]=entry;else cache.statuses.push(entry);
+    hideLoad();fecharModal('m-status');renderAtividades();renderDashboard();
+  } catch(e){hideLoad();alert('Erro ao salvar. Verifique a conexão.');}
+}
+window.abrirStatus=abrirStatus;window.setStatus=setStatus;window.salvarStatus=salvarStatus;
+window.onEvidenciaChange=onEvidenciaChange;window.removerEvidencia=removerEvidencia;window.removerEvidenciaSalva=removerEvidenciaSalva;
+
+// ═══════════════════════════════════════════════════════════════
+// SEÇÕES
+// ═══════════════════════════════════════════════════════════════
+function renderSecoes(){
+  const grid=document.getElementById('sec-grid');
+  if(!cache.sections.length){grid.innerHTML=`<div style="grid-column:1/-1">${emptyHtml('Nenhuma seção','Clique em "+ Nova Seção" para criar.')}</div>`;return;}
+  grid.innerHTML=cache.sections.map(sec=>{
+    const n=cache.activities.filter(a=>a.secId===sec.id).length;
+    return `<div class="sec-card" style="--c:${sec.color}">
+      <div class="sec-name"><span class="sec-dot" style="background:${sec.color}"></span>${sec.name}</div>
+      <div class="sec-count">${n} atividade${n!==1?'s':''}</div>
+      <div class="sec-actions">
+        <button class="btn out" style="font-size:11px;padding:6px 12px;" onclick="editarSecao('${sec.id}')">Editar</button>
+        ${n===0?`<button class="btn danger" style="font-size:11px;padding:6px 12px;" onclick="excluirSecao('${sec.id}')">Excluir</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+function buildCorPicker(atual){
+  selCor=atual||CORES[0];
+  document.getElementById('color-opts').innerHTML=CORES.map(c=>`<div class="co${c===selCor?' sel':''}" style="background:${c}" onclick="pickCor('${c}',this)"></div>`).join('');
+}
+function pickCor(c,el){selCor=c;document.querySelectorAll('.co').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');}
+function abrirNovaSecao(){if(me?.role!=='admin')return;document.getElementById('m-sec-title').textContent='Nova Seção';document.getElementById('sec-id').value='';document.getElementById('sec-nome').value='';buildCorPicker(CORES[0]);abrirModal('m-sec');}
+function editarSecao(id){if(me?.role!=='admin')return;const sec=cache.sections.find(s=>s.id===id);if(!sec)return;document.getElementById('m-sec-title').textContent='Editar Seção';document.getElementById('sec-id').value=sec.id;document.getElementById('sec-nome').value=sec.name;buildCorPicker(sec.color);abrirModal('m-sec');}
+async function salvarSecao(){if(me?.role!=='admin')return;const name=document.getElementById('sec-nome').value.trim();if(!name){alert('Nome obrigatório.');return;}const id=document.getElementById('sec-id').value;const docId=id||'s_'+Date.now();showLoad('Salvando...');await setDoc(doc(db,'sections',docId),{id:docId,name,color:selCor},{merge:true});if(id){const idx=cache.sections.findIndex(s=>s.id===id);if(idx>=0)cache.sections[idx]={...cache.sections[idx],name,color:selCor};}else cache.sections.push({id:docId,name,color:selCor});hideLoad();fecharModal('m-sec');renderSecoes();}
+async function excluirSecao(id){if(me?.role!=='admin')return;if(!confirm('Excluir esta seção?'))return;showLoad('Excluindo...');await deleteDoc(doc(db,'sections',id));cache.sections=cache.sections.filter(s=>s.id!==id);hideLoad();renderSecoes();}
+window.renderSecoes=renderSecoes;window.abrirNovaSecao=abrirNovaSecao;window.editarSecao=editarSecao;window.salvarSecao=salvarSecao;window.excluirSecao=excluirSecao;window.pickCor=pickCor;
+
+// ═══════════════════════════════════════════════════════════════
+// USUÁRIOS — criação via Firebase Authentication
+// ═══════════════════════════════════════════════════════════════
+function renderUsers(){
+  document.getElementById('users-body').innerHTML=cache.users.filter(u=>u.active).map(u=>`
+    <tr>
+      <td><strong>${u.name}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px;">${u.escola||''}</div></td>
+      <td style="color:var(--muted);font-size:12px;">${u.login}</td>
+      <td><span class="badge ${u.role==='admin'?'b-indigo':'b-gray'}">${u.role==='admin'?'Admin':'Coord.'}</span></td>
+      <td><span class="badge b-emerald">Ativo</span></td>
+      <td><button class="btn out" style="font-size:11px;padding:6px 12px;" onclick="editarUser('${u.id}')">Editar</button>
+          <button class="btn danger" style="font-size:11px;padding:6px 12px;margin-left:4px;" onclick="desativarUser('${u.id}')">Desativar</button></td>
+    </tr>`).join('');
+}
+function setRole(role){selRole=role;['coord','admin'].forEach(r=>document.getElementById('tb-'+r).classList.toggle('active',r===role));}
+function abrirNovoUser(){
+  if(me?.role!=='admin')return;
+  document.getElementById('m-user-title').textContent='Novo Usuário';
+  ['u-id','u-nome','u-escola','u-email','u-pwd','u-pwd2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('u-email').removeAttribute('readonly');
+  document.getElementById('u-pwd-field').style.display='block';
+  document.getElementById('u-pwd2-field').style.display='block';
+  setRole('coord');abrirModal('m-user');
+}
+function editarUser(id){
+  if(me?.role!=='admin')return;
+  const u=cache.users.find(u=>u.id===id);if(!u)return;
+  document.getElementById('m-user-title').textContent='Editar Usuário';
+  document.getElementById('u-id').value=u.id;
+  document.getElementById('u-nome').value=u.name;
+  document.getElementById('u-escola').value=u.escola||'';
+  document.getElementById('u-email').value=u.login;
+  document.getElementById('u-email').setAttribute('readonly','true');
+  document.getElementById('u-pwd').value='';
+  document.getElementById('u-pwd2').value='';
+  // Ao editar: senha opcional (só preenche se quiser redefinir)
+  document.getElementById('u-pwd-field').style.display='block';
+  document.getElementById('u-pwd2-field').style.display='block';
+  setRole(u.role);abrirModal('m-user');
+}
+async function salvarUser(){
+  if(me?.role!=='admin')return;
+  const nome=document.getElementById('u-nome').value.trim();
+  const email=document.getElementById('u-email').value.trim().toLowerCase();
+  const escola=document.getElementById('u-escola').value.trim();
+  const pwd=document.getElementById('u-pwd').value;
+  const pwd2=document.getElementById('u-pwd2').value;
+  const id=document.getElementById('u-id').value;
+  if(!nome||!email){alert('Nome e e-mail são obrigatórios.');return;}
+  // Validar domínio se configurado
+  if(DOMINIO_PERMITIDO&&!email.endsWith(DOMINIO_PERMITIDO)){
+    alert(`E-mail deve ser do domínio ${DOMINIO_PERMITIDO}`);return;
+  }
+  if(!id){
+    // Novo usuário: senha obrigatória
+    if(!pwd){alert('Senha obrigatória para novo usuário.');return;}
+    if(pwd.length<6){alert('Mínimo 6 caracteres.');return;}
+    if(pwd!==pwd2){alert('Senhas não coincidem.');return;}
+  } else if(pwd){
+    // Edição com nova senha
+    if(pwd.length<6){alert('Mínimo 6 caracteres.');return;}
+    if(pwd!==pwd2){alert('Senhas não coincidem.');return;}
+  }
+  showLoad(id?'Atualizando usuário...':'Criando usuário no Firebase...');
+  try {
+    const docId=id||'u_'+Date.now();
+    if(!id){
+      // Cria conta no Firebase Authentication
+      // Usamos um segundo app temporário para não deslogar o admin atual
+      const secondApp=initializeApp(firebaseConfig,'secondary_'+Date.now());
+      const secondAuth=getAuth(secondApp);
+      await createUserWithEmailAndPassword(secondAuth,email,pwd);
+      await signOut(secondAuth);
+      // Salva perfil no Firestore
+      await setDoc(doc(db,'users',docId),{id:docId,name:nome,login:email,escola,role:selRole,active:true,mustChange:false});
+      cache.users.push({id:docId,name:nome,login:email,escola,role:selRole,active:true,mustChange:false});
+    } else {
+      // Apenas atualiza dados do perfil (não altera senha via admin — o próprio usuário troca)
+      const dados={name:nome,escola,role:selRole};
+      await updateDoc(doc(db,'users',id),dados);
+      const idx=cache.users.findIndex(u=>u.id===id);
+      if(idx>=0)cache.users[idx]={...cache.users[idx],...dados};
+      if(pwd){
+        // Informa que a senha foi redefinida manualmente
+        await updateDoc(doc(db,'users',id),{mustChange:true});
+        if(idx>=0)cache.users[idx].mustChange=true;
+        alert(`Senha redefinida. ${nome} deverá trocar a senha no próximo acesso.\nNota: a redefinição de senha pelo admin requer configuração do Firebase Admin SDK. Para uso simples, envie a nova senha diretamente à coordenadora.`);
+      }
+    }
+    hideLoad();fecharModal('m-user');renderUsers();renderDashboard();
+  } catch(e){
+    hideLoad();
+    const msgs={'auth/email-already-in-use':'Este e-mail já está cadastrado no Firebase.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'Senha muito fraca. Use pelo menos 6 caracteres.'};
+    alert(msgs[e.code]||('Erro ao salvar usuário: '+e.message));
+  }
+}
+async function desativarUser(id){
+  if(me?.role!=='admin')return;
+  if(id===me.id){alert('Você não pode desativar sua própria conta.');return;}
+  if(!confirm('Desativar este usuário? Ele não conseguirá mais acessar o sistema.'))return;
+  showLoad('Desativando...');
+  await updateDoc(doc(db,'users',id),{active:false});
+  const idx=cache.users.findIndex(u=>u.id===id);
+  if(idx>=0)cache.users[idx].active=false;
+  hideLoad();renderUsers();
+}
+window.renderUsers=renderUsers;window.setRole=setRole;window.abrirNovoUser=abrirNovoUser;
+window.editarUser=editarUser;window.salvarUser=salvarUser;window.desativarUser=desativarUser;
+
+// ═══════════════════════════════════════════════════════════════
+// RELATÓRIO
+// ═══════════════════════════════════════════════════════════════
+function populateRptFilters(){
+  const coords=cache.users.filter(u=>u.role==='coord'&&u.active);
+  document.getElementById('rpt-coord').innerHTML='<option value="all">Todas</option>'+coords.map(u=>`<option value="${u.id}">${u.name}</option>`).join('');
+  document.getElementById('rpt-act').innerHTML='<option value="all">Todas</option>'+cache.activities.map(a=>`<option value="${a.id}">${a.titulo}</option>`).join('');
+}
+function setRptFilter(f,btn){rptFilter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderReport();}
+function renderReport(){
+  const coordFil=document.getElementById('rpt-coord').value;
+  const actFil=document.getElementById('rpt-act').value;
+  const coords=cache.users.filter(u=>u.role==='coord'&&u.active&&(coordFil==='all'||u.id===coordFil));
+  const acts=cache.activities.filter(a=>actFil==='all'||a.id===actFil);
+  const body=document.getElementById('rpt-body');
+  if(!coords.length||!acts.length){body.innerHTML=`<div style="padding:20px">${emptyHtml('Sem dados','Cadastre coordenadoras e atividades.')}</div>`;return;}
+  const bm={pend:'b-amber',done:'b-emerald',just:'b-indigo',await:'b-rose'};
+  const lm={pend:'⏳ Pendente',done:'✅ Realizada',just:'📝 Justificada',await:'👀 Em análise'};
+  let html='';
+  coords.forEach(coord=>{
+    const rows=acts.map(a=>{
+      const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);
+      const st=s?s.st:'pend';
+      if(rptFilter!=='all'&&st!==rptFilter)return'';
+      const sec=getSec(a.secId);
+      const jn=(st==='just'&&s?.just)?`<div class="just-note">↳ ${s.just}</div>`:'';
+      const dn=(st==='done'&&s?.date)?`<div style="font-size:11px;color:var(--muted);margin-top:2px;">${new Date(s.date).toLocaleDateString('pt-BR')}</div>`:'';
+      const evid=s?.evidUrl?`<div style="margin-top:4px;"><a href="${s.evidUrl}" target="_blank" style="font-size:11px;color:var(--indigo);font-weight:600;text-decoration:none;">📎 ${s.evidNome||'Ver evidência'}</a></div>`:'';
+      let replyHtml='';
+      if(st==='just'&&s?.just){
+        if(s.adminReply){replyHtml=`<div style="margin-top:8px;padding:8px 12px;background:var(--indigo-light);border-left:3px solid var(--indigo);border-radius:0 8px 8px 0;"><div style="font-size:10px;font-weight:700;color:var(--indigo);margin-bottom:3px;">💬 Resposta · ${s.adminReplyDate?new Date(s.adminReplyDate).toLocaleDateString('pt-BR'):''}</div><div style="font-size:12px;color:var(--indigo);">${s.adminReply}</div></div><button onclick="abrirResposta('${coord.id}','${a.id}')" style="margin-top:6px;font-size:10px;padding:3px 10px;background:transparent;border:1px solid var(--indigo);color:var(--indigo);border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;">✏️ Editar resposta</button>`;}
+        else{replyHtml=`<button onclick="abrirResposta('${coord.id}','${a.id}')" style="margin-top:8px;font-size:11px;padding:5px 12px;background:var(--indigo);color:white;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;">💬 Responder justificativa</button>`;}
+      }
+      return `<tr><td><div style="display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:${sec.color};flex-shrink:0;display:inline-block;"></span><div><div style="font-weight:600;">${a.titulo}</div><div style="font-size:11px;color:var(--muted);">${sec.name}</div></div></div></td><td style="font-size:12px;color:var(--muted);">${fmtDate(a.prazo)}</td><td><span class="badge ${bm[st]}">${lm[st]}</span>${jn}${dn}${evid}${replyHtml}</td></tr>`;
+    }).join('');
+    if(!rows.replace(/\s/g,''))return;
+    const done=acts.filter(a=>{const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);return s&&s.st==='done';}).length;
+    const pct=acts.length>0?Math.round(done/acts.length*100):0;
+    html+=`<div><div class="coord-head"><div class="coord-av">${coord.name.charAt(0)}</div><div><div class="coord-nm">${coord.name}</div><div class="coord-sc">${coord.escola||'Escola não informada'}</div></div><div class="coord-prog"><div class="pb-wrap"><div class="pb-fill" style="width:${pct}%"></div></div><div class="pb-pct">${pct}%</div></div></div>
+    <table><thead><tr><th>Atividade</th><th>Prazo</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="rpt-summary">
+      <span class="sum-pill">✅ Realizadas: <b>${acts.filter(a=>{const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);return s&&s.st==='done';}).length}</b></span>
+      <span class="sum-pill">⏳ Pendentes: <b>${acts.filter(a=>{const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);return !s||s.st==='pend';}).length}</b></span>
+      <span class="sum-pill">📝 Justificadas: <b>${acts.filter(a=>{const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);return s&&s.st==='just';}).length}</b></span>
+    </div></div>`;
+  });
+  body.innerHTML=html||`<div style="padding:20px">${emptyHtml('Nenhum resultado','Nenhuma atividade corresponde ao filtro.')}</div>`;
+}
+window.setRptFilter=setRptFilter;window.renderReport=renderReport;
+
+// ═══════════════════════════════════════════════════════════════
+// RESPOSTA ADMIN
+// ═══════════════════════════════════════════════════════════════
+function abrirResposta(coordId,actId){
+  if(me?.role!=='admin')return;
+  const coord=cache.users.find(u=>u.id===coordId);
+  const act=cache.activities.find(a=>a.id===actId);
+  const s=cache.statuses.find(x=>x.userId===coordId&&x.actId===actId);
+  if(!s||!s.just)return;
+  document.getElementById('resp-userid').value=coordId;
+  document.getElementById('resp-actid').value=actId;
+  document.getElementById('resp-coord-nome').textContent=coord?.name||'—';
+  document.getElementById('resp-act-nome').textContent=act?.titulo||'—';
+  document.getElementById('resp-just-texto').textContent=s.just;
+  document.getElementById('resp-texto').value=s.adminReply||'';
+  const dw=document.getElementById('resp-data-wrap');
+  if(s.adminReplyDate){document.getElementById('resp-data-texto').textContent=new Date(s.adminReplyDate).toLocaleString('pt-BR');dw.style.display='block';}
+  else dw.style.display='none';
+  abrirModal('m-resposta');
+}
+async function salvarResposta(){
+  if(me?.role!=='admin')return;
+  const coordId=document.getElementById('resp-userid').value;
+  const actId=document.getElementById('resp-actid').value;
+  const texto=document.getElementById('resp-texto').value.trim();
+  if(!texto){alert('Digite uma resposta antes de salvar.');return;}
+  showLoad('Salvando resposta...');
+  const docId=`${coordId}_${actId}`;
+  const idx=cache.statuses.findIndex(x=>x.userId===coordId&&x.actId===actId);
+  if(idx>=0){
+    cache.statuses[idx].adminReply=texto;
+    cache.statuses[idx].adminReplyDate=new Date().toISOString();
+    await setDoc(doc(db,'statuses',docId),cache.statuses[idx]);
+  }
+  hideLoad();fecharModal('m-resposta');renderReport();
+}
+window.abrirResposta=abrirResposta;window.salvarResposta=salvarResposta;
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORTAÇÃO
+// ═══════════════════════════════════════════════════════════════
+function getReportData(){
+  const coordFil=document.getElementById('rpt-coord').value,actFil=document.getElementById('rpt-act').value;
+  const coords=cache.users.filter(u=>u.role==='coord'&&u.active&&(coordFil==='all'||u.id===coordFil));
+  const acts=cache.activities.filter(a=>actFil==='all'||a.id===actFil);
+  const lm={pend:'Pendente',done:'Realizada',just:'Justificada',await:'Em análise'};
+  const rows=[];
+  coords.forEach(coord=>{acts.forEach(a=>{
+    const s=cache.statuses.find(x=>x.userId===coord.id&&x.actId===a.id);
+    const st=s?s.st:'pend';
+    if(rptFilter!=='all'&&st!==rptFilter)return;
+    const sec=getSec(a.secId);
+    rows.push({'Coordenadora':coord.name,'Escola':coord.escola||'—','Atividade':a.titulo,'Seção':sec.name,'Prazo':fmtDate(a.prazo),'Status':lm[st],'Data Conclusão':s?.date?new Date(s.date).toLocaleDateString('pt-BR'):'—','Justificativa':s?.just||'—','Evidência':s?.evidNome||'—'});
+  });});
+  return rows;
+}
+function exportarExcel(){
+  const rows=getReportData();if(!rows.length){alert('Nenhum dado para exportar.');return;}
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload=()=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:28},{wch:28},{wch:36},{wch:22},{wch:14},{wch:16},{wch:18},{wch:40},{wch:28}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatório');XLSX.writeFile(wb,`EduGestao_${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.xlsx`);};
+  document.head.appendChild(s);
+}
+function exportarPDF(){
+  const rows=getReportData();if(!rows.length){alert('Nenhum dado para exportar.');return;}
+  function loadS(src,cb){const s=document.createElement('script');s.src=src;s.onload=cb;document.head.appendChild(s);}
+  loadS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>{
+    loadS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',()=>{
+      const {jsPDF}=window.jspdf,doc2=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      doc2.setFillColor(55,48,163);doc2.rect(0,0,297,22,'F');doc2.setTextColor(255,255,255);doc2.setFontSize(16);doc2.setFont('helvetica','bold');doc2.text('EduGestão',14,14);doc2.setFontSize(10);doc2.setFont('helvetica','normal');doc2.text('Relatório de Atividades',70,14);doc2.text(new Date().toLocaleDateString('pt-BR'),255,14);
+      const coords=[...new Set(rows.map(r=>r['Coordenadora']))];
+      doc2.autoTable({startY:30,head:[['Coordenadora','Escola','Total','Realizadas','Pendentes','Justificadas','Progresso']],body:coords.map(c=>{const cr=rows.filter(r=>r['Coordenadora']===c);const real=cr.filter(r=>r['Status']==='Realizada').length;return[c,cr[0]?.['Escola']||'—',cr.length,real,cr.filter(r=>r['Status']==='Pendente').length,cr.filter(r=>r['Status']==='Justificada').length,Math.round(real/cr.length*100)+'%'];}),theme:'grid',headStyles:{fillColor:[55,48,163],textColor:255,fontStyle:'bold',fontSize:9},bodyStyles:{fontSize:9},margin:{left:14,right:14}});
+      doc2.addPage();doc2.setFillColor(55,48,163);doc2.rect(0,0,297,22,'F');doc2.setTextColor(255,255,255);doc2.setFontSize(14);doc2.setFont('helvetica','bold');doc2.text('Detalhamento por Atividade',14,14);
+      doc2.autoTable({startY:28,head:[['Coordenadora','Atividade','Seção','Prazo','Status','Conclusão','Justificativa','Evidência']],body:rows.map(r=>[r['Coordenadora'],r['Atividade'],r['Seção'],r['Prazo'],r['Status'],r['Data Conclusão'],r['Justificativa']!=='—'?r['Justificativa'].substring(0,40):'—',r['Evidência']!=='—'?'✓':'—']),theme:'striped',headStyles:{fillColor:[30,27,75],textColor:255,fontStyle:'bold',fontSize:8},bodyStyles:{fontSize:7.5},margin:{left:14,right:14}});
+      const t=doc2.getNumberOfPages();for(let i=1;i<=t;i++){doc2.setPage(i);doc2.setFontSize(8);doc2.setTextColor(150,150,150);doc2.text(`EduGestão · Página ${i} de ${t}`,14,205);}
+      doc2.save(`EduGestao_${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.pdf`);
+    });
+  });
+}
+window.exportarExcel=exportarExcel;window.exportarPDF=exportarPDF;
+
+// ═══════════════════════════════════════════════════════════════
+// INICIALIZAÇÃO — onAuthStateChanged garante sessão persistente
+// ═══════════════════════════════════════════════════════════════
+showLoad('Conectando ao Firebase...');
+onAuthStateChanged(auth, async (firebaseUser) => {
+  if(firebaseUser){
+    // Usuário já estava logado (sessão persistida)
+    try {
+      await bootstrap();
+      await loadAll();
+      const userData=cache.users.find(u=>u.login===firebaseUser.email);
+      if(userData&&userData.active){
+        me=userData;
+        hideLoad();
+        entrarApp(me);
+      } else {
+        await signOut(auth);
+        hideLoad();
+        document.getElementById('login-screen').style.display='flex';
+      }
+    } catch(e){
+      hideLoad();
+      document.getElementById('login-screen').style.display='flex';
+    }
+  } else {
+    // Não está logado
+    try { await bootstrap(); await loadAll(); } catch(e){}
+    hideLoad();
+    document.getElementById('login-screen').style.display='flex';
+  }
+});
+</script>
+</body>
+</html>
